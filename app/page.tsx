@@ -1,121 +1,113 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { LoadingScreen } from "@/components/portfolio/loading-screen"
-import { Navigation } from "@/components/portfolio/navigation"
-import { HeroSection } from "@/components/portfolio/hero-section"
-import { StatsBar } from "@/components/portfolio/stats-bar"
-import { AboutSection } from "@/components/portfolio/about-section"
-import { OrbitSection } from "@/components/portfolio/orbit-section"
-import { ExperienceSection } from "@/components/portfolio/experience-section"
-import { ProjectsSection } from "@/components/portfolio/projects-section"
-import { SkillsSection } from "@/components/portfolio/skills-section"
-import { ContactSection } from "@/components/portfolio/contact-section"
-import { Particles, Footer } from "@/components/portfolio/particles"
-import { GallerySection } from "@/components/portfolio/GallerySection"
-import { TestimonialsSection } from "@/components/portfolio/TestimonialsSection"
-import { ChatbotSection } from "@/components/portfolio/ChatbotSection"
-export default function PortfolioPage() {
-  const [loaded, setLoaded] = useState(false)
-  const [scrollY, setScrollY] = useState(0)
+import { useCallback, useEffect, useState } from "react"
+import { PERSON, PROJECTS, type Profile, type Project } from "@/lib/series-data"
+import { Intro } from "@/components/series/intro"
+import { Nav } from "@/components/series/nav"
+import { Hero } from "@/components/series/hero"
+import { About } from "@/components/series/about"
+import { Palette } from "@/components/series/palette"
+import { ProjectRail, TopPicksRail, TopTenRail } from "@/components/series/rails"
+import { Contact, Footer, Journey, Moments, Reviews, Skills } from "@/components/series/sections"
+import { ProjectModal, ResumeModal, TrailerModal } from "@/components/series/modals"
 
-  const handleComplete = useCallback(() => setLoaded(true), [])
+const STORE_KEY = "series-profile"
 
+export default function Page() {
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [showIntro, setShowIntro] = useState(false)
+  const [project, setProject] = useState<Project | null>(null)
+  const [resume, setResume] = useState(false)
+  const [trailer, setTrailer] = useState(false)
+  const [palette, setPalette] = useState(false)
+
+  // Skip the intro if a session was already picked in this tab.
   useEffect(() => {
-    if (!loaded) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = ""
-    }
-    return () => {
-      document.body.style.overflow = ""
-    }
-  }, [loaded])
-
-  useEffect(() => {
-    const handler = () => setScrollY(window.scrollY)
-    window.addEventListener("scroll", handler, { passive: true })
-    return () => window.removeEventListener("scroll", handler)
+    let saved: Profile | null = null
+    try {
+      saved = sessionStorage.getItem(STORE_KEY) as Profile | null
+    } catch {}
+    if (saved) setProfile(saved)
+    else setShowIntro(true)
   }, [])
 
+  // ⌘K / Ctrl+K / "/" opens the jump palette
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest("input, textarea, select")
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault()
+        setPalette((o) => !o)
+      }
+    }
+    window.addEventListener("keydown", k)
+    return () => window.removeEventListener("keydown", k)
+  }, [])
+
+  const pick = useCallback((p: Profile) => {
+    setProfile(p)
+    setShowIntro(false)
+    try {
+      sessionStorage.setItem(STORE_KEY, p)
+    } catch {}
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const goTo = useCallback((target: string) => {
+    if (target.startsWith("#")) document.querySelector(target)?.scrollIntoView({ behavior: "smooth" })
+    else if (target === "resume") setResume(true)
+    else if (target === "trailer") setTrailer(true)
+    else if (target === "session") setShowIntro(true)
+    else if (target === "github") window.open(PERSON.github, "_blank")
+    else {
+      const p = PROJECTS.find((x) => x.id === target)
+      if (p) setProject(p)
+    }
+  }, [])
+
+  const originals = PROJECTS.filter((p) => p.kind === "original")
+  const atWork = PROJECTS.filter((p) => p.kind === "client")
+  const order: Record<Profile, string[]> = {
+    client: ["picks", "work", "top10", "about", "skills", "reviews", "journey", "moments"],
+    recruiter: ["picks", "about", "journey", "work", "top10", "reviews", "skills", "moments"],
+    developer: ["picks", "work", "top10", "skills", "journey", "about", "moments", "reviews"],
+  }
+  const blocks: Record<string, React.ReactNode> = {
+    picks: profile && <TopPicksRail profile={profile} onTarget={goTo} />,
+    top10: <TopTenRail items={PROJECTS} onOpen={setProject} />,
+    work: <ProjectRail id="work" kicker="~/work" title="Running in production" items={atWork} onOpen={setProject} />,
+    about: <About />,
+    journey: <Journey />,
+    skills: <Skills />,
+    reviews: <Reviews />,
+    moments: <Moments />,
+  }
+  const current: Profile = profile ?? "recruiter"
+
   return (
-    <main className="relative overflow-x-hidden" style={{ fontFamily: "var(--font-inter), sans-serif" }}>
-      {/* Loading Screen */}
-      <LoadingScreen onComplete={handleComplete} />
+    <>
+      <div className="grain" aria-hidden />
+      <div className="scanlines" aria-hidden />
+      {showIntro && <Intro onPick={pick} />}
 
-      {/* Particles & Background */}
-      <Particles />
+      <Nav profile={current} onSwitch={() => setShowIntro(true)} onResume={() => setResume(true)} onPalette={() => setPalette(true)} />
 
-      {/* Custom scrollbar styles */}
-      <style>{`
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: rgba(26,26,46,0.05); }
-        ::-webkit-scrollbar-thumb { background: #e63946; border-radius: 2px; }
-        ::-webkit-scrollbar-thumb:hover { background: #c42e3a; }
-
-        html { scroll-behavior: smooth; }
-        
-        ::selection {
-          background: rgba(230,57,70,0.15);
-          color: #1a1a2e;
-        }
-      `}</style>
-
-      {/* Navigation */}
-      <Navigation />
-
-      {/* Main content */}
-      <div
-        className={`relative z-[2] transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
-      >
-        {/* Hero */}
-        <HeroSection scrollY={scrollY} />
-
-        {/* Stats */}
-        <StatsBar />
-
-        {/* Divider */}
-        <div className="h-[1px] bg-[#1a1a2e]/8 mx-[5%] md:mx-[7%] relative z-10" />
-
-        {/* About */}
-        <AboutSection scrollY={scrollY} />
-
-        {/* Divider */}
-        <div className="h-[1px] bg-[#1a1a2e]/8 mx-[5%] md:mx-[7%] relative z-10" />
-        <GallerySection />
-
-        {/* Orbit (Skills Visual) */}
-        <OrbitSection />
-
-        {/* Divider */}
-        <div className="h-[1px] relative z-10" style={{ margin: 0 }} />
-
-        {/* Experience */}
-        <ExperienceSection />
-
-        {/* Divider */}
-        <div className="h-[1px] bg-[#1a1a2e]/8 mx-[5%] md:mx-[7%] relative z-10" />
-
-        {/* Projects */}
-        <ProjectsSection />
-        <TestimonialsSection />
-
-        {/* Divider */}
-        <div className="h-[1px] bg-[#1a1a2e]/8 mx-[5%] md:mx-[7%] relative z-10" />
-
-        {/* Skills */}
-        <SkillsSection />
-
-        {/* Divider */}
-        <div className="h-[1px] bg-[#1a1a2e]/8 mx-[5%] md:mx-[7%] relative z-10" />
-
-        {/* Contact */}
-        <ContactSection />
-        <ChatbotSection />
-      </div>
-
-      {/* Footer */}
+      <main className="relative">
+        <Hero onPlay={() => setTrailer(true)} onInfo={() => setResume(true)} onPalette={() => setPalette(true)} />
+        <div className="relative z-10 -mt-[12vh] sm:-mt-[16vh]">
+          <ProjectRail kicker="~/originals" title="Trending now" items={originals} onOpen={setProject} />
+          {order[current].map((k) => (
+            <div key={k}>{blocks[k]}</div>
+          ))}
+          <Contact />
+        </div>
+      </main>
       <Footer />
-    </main>
+
+      <Palette open={palette} onClose={() => setPalette(false)} onRun={goTo} />
+      <ProjectModal project={project} onClose={() => setProject(null)} onOpen={setProject} />
+      <ResumeModal open={resume} onClose={() => setResume(false)} />
+      <TrailerModal open={trailer} onClose={() => setTrailer(false)} />
+    </>
   )
 }
