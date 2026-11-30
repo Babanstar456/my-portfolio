@@ -19,7 +19,7 @@ export function ProjectModal({ project, onClose, onOpen }: { project: Project | 
               {primary ? (
                 <a
                   href={primary.href}
-                  target="_blank"
+                  target={primary.href.startsWith("/") ? undefined : "_blank"}
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded bg-bone px-5 py-2 font-semibold text-ink transition hover:bg-bone/80"
                 >

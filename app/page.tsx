@@ -10,6 +10,7 @@ import { Palette } from "@/components/series/palette"
 import { ProjectRail, TopPicksRail, TopTenRail } from "@/components/series/rails"
 import { Contact, Footer, Journey, Moments, Reviews, Skills } from "@/components/series/sections"
 import { ProjectModal, ResumeModal, TrailerModal } from "@/components/series/modals"
+import { Curtain, ExplodedStack, Trace } from "@/components/series/fx"
 
 const STORE_KEY = "series-profile"
 
@@ -20,6 +21,7 @@ export default function Page() {
   const [resume, setResume] = useState(false)
   const [trailer, setTrailer] = useState(false)
   const [palette, setPalette] = useState(false)
+  const [curtain, setCurtain] = useState(false)
 
   // Skip the intro if a session was already picked in this tab.
   useEffect(() => {
@@ -47,6 +49,8 @@ export default function Page() {
   const pick = useCallback((p: Profile) => {
     setProfile(p)
     setShowIntro(false)
+    setCurtain(true)
+    setTimeout(() => setCurtain(false), 1500)
     try {
       sessionStorage.setItem(STORE_KEY, p)
     } catch {}
@@ -68,9 +72,9 @@ export default function Page() {
   const originals = PROJECTS.filter((p) => p.kind === "original")
   const atWork = PROJECTS.filter((p) => p.kind === "client")
   const order: Record<Profile, string[]> = {
-    client: ["picks", "work", "top10", "about", "skills", "reviews", "journey", "moments"],
-    recruiter: ["picks", "about", "journey", "work", "top10", "reviews", "skills", "moments"],
-    developer: ["picks", "work", "top10", "skills", "journey", "about", "moments", "reviews"],
+    client: ["picks", "work", "top10", "about", "hood", "skills", "reviews", "journey", "moments"],
+    recruiter: ["picks", "about", "journey", "work", "top10", "reviews", "hood", "skills", "moments"],
+    developer: ["picks", "work", "top10", "hood", "skills", "journey", "about", "moments", "reviews"],
   }
   const blocks: Record<string, React.ReactNode> = {
     picks: profile && <TopPicksRail profile={profile} onTarget={goTo} />,
@@ -78,6 +82,7 @@ export default function Page() {
     work: <ProjectRail id="work" kicker="~/work" title="Running in production" items={atWork} onOpen={setProject} />,
     about: <About />,
     journey: <Journey />,
+    hood: <ExplodedStack />,
     skills: <Skills />,
     reviews: <Reviews />,
     moments: <Moments />,
@@ -89,6 +94,8 @@ export default function Page() {
       <div className="grain" aria-hidden />
       <div className="scanlines" aria-hidden />
       {showIntro && <Intro onPick={pick} />}
+      {curtain && <Curtain />}
+      <Trace />
 
       <Nav profile={current} onSwitch={() => setShowIntro(true)} onResume={() => setResume(true)} onPalette={() => setPalette(true)} />
 

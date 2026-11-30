@@ -16,6 +16,7 @@ const ITEMS: Item[] = [
   { label: "Resume", hint: "the full story", group: "Actions", target: "resume" },
   { label: "Play trailer", hint: "60-second recap", group: "Actions", target: "trailer" },
   { label: "Switch session", hint: "client · recruiter · developer", group: "Actions", target: "session" },
+  { label: "Sangam Story", hint: "scroll-story concept · /sangam", group: "Links", target: "/sangam" },
   { label: "GitHub", hint: "github.com/Babanstar456", group: "Links", target: PERSON.github },
   { label: "LinkedIn", hint: "linkedin.com/in/tathaaa", group: "Links", target: PERSON.linkedin },
   { label: "WhatsApp", hint: PERSON.phone, group: "Links", target: `https://wa.me/${PERSON.whatsapp}` },
@@ -48,6 +49,7 @@ export function Palette({ open, onClose, onRun }: { open: boolean; onClose: () =
     if (!x) return
     onClose()
     if (x.target.startsWith("http")) window.open(x.target, "_blank")
+    else if (x.target.startsWith("/")) window.location.href = x.target
     else onRun(x.target)
   }
 
