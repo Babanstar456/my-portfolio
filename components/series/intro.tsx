@@ -43,10 +43,9 @@ export function Intro({ onPick }: { onPick: (p: Profile) => void }) {
     }
   }, [phase, lines])
 
-  const pick = (p: Profile) => {
-    setPhase("out")
-    setTimeout(() => onPick(p), 500)
-  }
+  // Hand over straight away: the curtain mounts fully closed in the same frame,
+  // so the page is never visible between the intro and the curtain.
+  const pick = (p: Profile) => onPick(p)
 
   // keyboard: 1/2/3 to log in, Enter/Space to skip
   useEffect(() => {
