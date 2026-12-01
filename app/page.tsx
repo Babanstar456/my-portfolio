@@ -16,7 +16,11 @@ const STORE_KEY = "series-profile"
 
 export default function Page() {
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [showIntro, setShowIntro] = useState(false)
+  // "pending" is what the server renders: a solid cover, so the page never flashes before the intro.
+  const [gate, setGate] = useState<"pending" | "intro" | "none">("pending")
+  const [heroKey, setHeroKey] = useState(0)
+  const showIntro = gate === "intro"
+  const setShowIntro = useCallback((on: boolean) => setGate(on ? "intro" : "none"), [])
   const [project, setProject] = useState<Project | null>(null)
   const [resume, setResume] = useState(false)
   const [trailer, setTrailer] = useState(false)
@@ -29,8 +33,11 @@ export default function Page() {
     try {
       saved = sessionStorage.getItem(STORE_KEY) as Profile | null
     } catch {}
-    if (saved) setProfile(saved)
-    else setShowIntro(true)
+    if (saved) {
+      setProfile(saved)
+      setGate("none")
+      setHeroKey((k) => k + 1) // replay the hero's entrance now that it's visible
+    } else setGate("intro")
   }, [])
 
   // ⌘K / Ctrl+K / "/" opens the jump palette
@@ -48,7 +55,8 @@ export default function Page() {
 
   const pick = useCallback((p: Profile) => {
     setProfile(p)
-    setShowIntro(false)
+    setGate("none")
+    setHeroKey((k) => k + 1) // hero animates in as the curtain parts
     setCurtain(true)
     setTimeout(() => setCurtain(false), 1500)
     try {
@@ -61,7 +69,7 @@ export default function Page() {
     if (target.startsWith("#")) document.querySelector(target)?.scrollIntoView({ behavior: "smooth" })
     else if (target === "resume") setResume(true)
     else if (target === "trailer") setTrailer(true)
-    else if (target === "session") setShowIntro(true)
+    else if (target === "session") setGate("intro")
     else if (target === "github") window.open(PERSON.github, "_blank")
     else {
       const p = PROJECTS.find((x) => x.id === target)
@@ -93,13 +101,21 @@ export default function Page() {
     <>
       <div className="grain" aria-hidden />
       <div className="scanlines" aria-hidden />
+      {gate === "pending" && (
+        <>
+          <div className="boot-cover grid-bg fixed inset-0 z-[100] bg-ink" aria-hidden />
+          <noscript>
+            <style>{".boot-cover{display:none}"}</style>
+          </noscript>
+        </>
+      )}
       {showIntro && <Intro onPick={pick} />}
       {curtain && <Curtain />}
       <Trace />
 
       <Nav profile={current} onSwitch={() => setShowIntro(true)} onResume={() => setResume(true)} onPalette={() => setPalette(true)} />
 
-      <main className="relative">
+      <main key={heroKey} className="relative">
         <Hero onPlay={() => setTrailer(true)} onInfo={() => setResume(true)} onPalette={() => setPalette(true)} />
         <div className="relative z-10 -mt-[12vh] sm:-mt-[16vh]">
           <ProjectRail kicker="~/originals" title="Trending now" items={originals} onOpen={setProject} />
