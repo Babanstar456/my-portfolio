@@ -74,6 +74,31 @@ export const PROJECTS: Project[] = [
     kind: "original",
   },
   {
+    id: "rentmedaddy",
+    title: "RentMeDaddy",
+    kicker: "AI PropTech · Side project",
+    genre: "AI • PropTech • Kolkata",
+    logline: "An AI-first home finder for Kolkata — tell it your budget, it tells you where you can actually live.",
+    badge: "Live",
+    stack: ["Node.js", "Express", "Python", "FastAPI", "Gradient boosting", "Firebase Auth", "Mappls", "Apify", "Vercel"],
+    highlights: [
+      "Ask in plain English or Banglish — \u201cgirls PG near Jadavpur University with food under 8k\u201d becomes the right filters automatically.",
+      "AI fair-price check labels every listing a great deal, fair, slightly high or overpriced, using quantile gradient-boosting models (P10/P50/P90) for flats, PG beds and commercial space.",
+      "Budget match ranks 20 neighbourhoods by what your money buys and what matters to you — metro, schools, safety, IT hubs.",
+      "Owner CRM scores every enquiry hot, warm or cold, suggests the next step and drafts the reply; owners also get AI pricing and AI-written listings.",
+      "PG and hostel bed booking, saved-search and price-drop alerts, locality reviews with AI summaries, plus EMI, loan and katha/bigha calculators.",
+      "Models exported to plain NumPy to run serverless on Vercel; live listings from MagicBricks via Apify; maps by Mappls (MapmyIndia).",
+    ],
+    features: ["Natural-language search", "AI fair-price check", "Owner CRM", "Price-drop alerts"],
+    links: [
+      { label: "Try it live", href: "https://rentmedaddy.vercel.app" },
+      { label: "GitHub", href: "https://github.com/Babanstar456/RentMeDaddy" },
+    ],
+    hue: 340,
+    year: "2026",
+    kind: "original",
+  },
+  {
     id: "parashurama",
     title: "Parashurama",
     kicker: "SIH 2026 · Ministry of Defence",
@@ -616,6 +641,7 @@ export const REVIEWS = [
 // "Top picks" rail — ordered per profile chosen on the intro screen
 export const TOP_PICKS: Record<Profile, { label: string; title: string; sub: string; target: string }[]> = {
   client: [
+    { label: "Live product", title: "RentMeDaddy", sub: "AI home finder for Kolkata", target: "rentmedaddy" },
     { label: "What I build", title: "Systems & automation", sub: "Workflows that replace manual work", target: "twc" },
     { label: "Reliability", title: "Infra that doesn’t sleep", sub: "15-minute recovery target", target: "infra" },
     { label: "Services", title: "Web, SaaS & cloud", sub: "App dev · cloud · IT consulting", target: "#skills" },
@@ -631,6 +657,7 @@ export const TOP_PICKS: Record<Profile, { label: string; title: string; sub: str
     { label: "The full story", title: "Resume", sub: "One page, all seasons", target: "resume" },
   ],
   developer: [
+    { label: "AI PropTech", title: "RentMeDaddy", sub: "Gradient-boosted rent prices · live", target: "rentmedaddy" },
     { label: "Enterprise", title: "Together We Can", sub: "50,000+ lines · 20+ modules", target: "twc" },
     { label: "Reliability", title: "Infra That Doesn\u2019t Sleep", sub: "Terraform · Ansible · 15m DR", target: "infra" },
     { label: "Hardware + web", title: "Suryadut", sub: "ESP32 · LoRa · MQTT · Grafana", target: "suryadut" },
